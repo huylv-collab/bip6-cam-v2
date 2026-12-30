@@ -20,7 +20,10 @@ Page(
           if (res && res.ok && res.data) {
             currentMode = res.data.mode || currentMode
             isFlashOn = !!res.data.flash
-            isRecording = !!res.data.recording
+            // Chỉ đồng bộ trạng thái recording từ điện thoại khi hỏi 'status'
+            if (action === 'status') {
+              isRecording = !!res.data.recording
+            }
             this.updateUI()
           } else {
             if (statusText) {
@@ -101,6 +104,9 @@ Page(
         text_size: 26,
         click_func: () => {
           const nextAction = currentMode === 'PHOTO' ? 'mode_video' : 'mode_photo'
+          currentMode = currentMode === 'PHOTO' ? 'VIDEO' : 'PHOTO'
+          isRecording = false
+          this.updateUI()
           this.sendCmd(nextAction)
         }
       })
@@ -117,6 +123,8 @@ Page(
         text_size: 26,
         click_func: () => {
           const nextAction = isFlashOn ? 'flash_off' : 'flash_on'
+          isFlashOn = !isFlashOn
+          this.updateUI()
           this.sendCmd(nextAction)
         }
       })
@@ -132,6 +140,10 @@ Page(
         text: 'CHỤP',
         text_size: 32,
         click_func: () => {
+          if (currentMode === 'VIDEO') {
+            isRecording = !isRecording
+            this.updateUI()
+          }
           this.sendCmd('shutter')
         }
       })
