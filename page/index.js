@@ -19,9 +19,9 @@ Page(
         .then((res) => {
           if (res && res.ok && res.data) {
             currentMode = res.data.mode || currentMode
-            isFlashOn = !!res.data.flash
-            // Chỉ đồng bộ trạng thái recording từ điện thoại khi hỏi 'status'
+            // Chỉ đồng bộ trạng thái flash và recording từ điện thoại khi mới mở app ('status')
             if (action === 'status') {
+              isFlashOn = !!res.data.flash
               isRecording = !!res.data.recording
             }
             this.updateUI()
