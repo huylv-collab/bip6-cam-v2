@@ -1,4 +1,5 @@
 import * as hmUI from '@zos/ui'
+import { setPageBrightTime, resetPageBrightTime } from '@zos/display'
 import { BasePage } from '@zeppos/zml/base-page'
 
 let currentMode = 'PHOTO'
@@ -19,7 +20,6 @@ Page(
         .then((res) => {
           if (res && res.ok && res.data) {
             currentMode = res.data.mode || currentMode
-            // Chỉ đồng bộ trạng thái flash và recording từ điện thoại khi mới mở app ('status')
             if (action === 'status') {
               isFlashOn = !!res.data.flash
               isRecording = !!res.data.recording
@@ -80,6 +80,11 @@ Page(
     },
 
     build() {
+      // Giữ sáng màn hình tối đa khi đang mở app (600000 ms = 10 phút)
+      try {
+        setPageBrightTime({ brightTime: 600000 })
+      } catch (e) {}
+
       statusText = hmUI.createWidget(hmUI.widget.TEXT, {
         x: 20,
         y: 36,
@@ -149,6 +154,13 @@ Page(
       })
 
       this.sendCmd('status')
+    },
+
+    onDestroy() {
+      // Trả lại chế độ tự tắt màn hình bình thường khi thoát app
+      try {
+        resetPageBrightTime()
+      } catch (e) {}
     }
   })
 )
