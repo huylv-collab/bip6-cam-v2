@@ -22,9 +22,12 @@ jobs:
         run: npm install -g @zeppos/zeus-cli
 
       - name: Restore Zepp Login Config
+        env:
+          ZEPP_CFG: ${{ secrets.ZEPP_CONFIG }}
         run: |
           mkdir -p ~/.zepp
-          echo "${{ secrets.ZEPP_CONFIG }}" > ~/.zepp/.zeus
+          printf "%s\n" "$ZEPP_CFG" | tr -d '\r' > ~/.zepp/.zeus
+          chmod 600 ~/.zepp/.zeus
 
       - name: Install project dependencies
         run: npm install
@@ -35,7 +38,7 @@ jobs:
       - name: Generate QR Code (zeus preview)
         run: |
           echo "=== MÃ QR CÀI ĐẶT CHO AMAZFIT BIP 6 ==="
-          zeus preview -t "Amazfit Bip 6"
+          timeout 60 zeus preview -t "Amazfit Bip 6" || true
 
       - name: Upload .zab artifact
         uses: actions/upload-artifact@v4
